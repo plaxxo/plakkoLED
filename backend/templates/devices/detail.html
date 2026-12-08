@@ -1,0 +1,506 @@
+{% extends "base.html" %}
+
+{% block title %}Gerätedetails - plakkoLEDx{% endblock %}
+
+{% block content %}
+
+<nav class="flex items-center gap-2 text-sm text-secondary mb-6" aria-label="Breadcrumb">
+    <a href="/devices" class="hover:text-primary transition-colors">Geräte</a>
+    <span class="text-secondary/50">/</span>
+    <span class="text-base-content font-medium">{{ device.name }}</span>
+</nav>
+
+
+<div class="flex flex-col md:flex-row md:justify-between md:items-start gap-4 mb-6">
+    <div>
+        <div class="flex items-center gap-3">
+            <h1 class="text-2xl font-heading font-semibold text-base-content">{{ device.name }}</h1>
+            <span class="badge gap-1.5 rounded-[2px] border
+                {% if device.is_online %}badge-success border-success/30
+                {% elif device.last_error %}badge-error border-error/30
+                {% else %}badge-warning border-warning/30{% endif %}">
+                <span class="w-2 h-2 rounded-[1px]
+                    {% if device.is_online %}bg-success-content
+                    {% elif device.last_error %}bg-error-content
+                    {% else %}bg-warning-content{% endif %}"></span>
+                {% if device.is_online %}Online{% elif device.last_error %}Offline{% else %}Unbekannt{% endif %}
+            </span>
+        </div>
+        <p class="text-secondary mt-1">{{ device.description or 'Keine Beschreibung verfügbar' }}</p>
+    </div>
+
+    <div class="flex gap-2">
+        <button class="js-refresh-device btn btn-outline btn-primary rounded-field">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M4 4v5h5M20 20v-5h-5M4 20L20 4"></path>
+            </svg>
+            <span>Aktualisieren</span>
+        </button>
+        <button
+            onclick="location.href='/devices/{{ device.id|string }}/edit'"
+            class="btn btn-ghost rounded-field text-secondary hover:text-base-content"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+            <span>Bearbeiten</span>
+        </button>
+    </div>
+</div>
+
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+
+    <div class="spa-card">
+        <div class="spa-card-body">
+            <h3 class="text-base font-heading font-semibold text-base-content mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l-3-1m-3 1l-6 2m0-12l3-1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9"></path>
+                </svg>
+                Grundlegende Informationen
+            </h3>
+            <dl class="divide-y divide-base-300">
+                <div class="py-2.5 first:pt-0">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">IP-Adresse</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ device.ip_address }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Port</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ device.port }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Hostname</dt>
+                    <dd class="text-base font-medium text-base-content">{{ device.hostname or '-' }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">MAC-Adresse</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ device.mac_address or '-' }}</dd>
+                </div>
+                {% if device.group %}
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Gruppe</dt>
+                    <dd class="text-base font-medium text-base-content">
+                        <a href="/groups/{{ device.group.id }}" class="text-primary hover:text-primary/80 transition-colors">
+                            {{ device.group.name }}
+                        </a>
+                    </dd>
+                </div>
+                {% endif %}
+            </dl>
+        </div>
+    </div>
+
+    <div class="spa-card">
+        <div class="spa-card-body">
+            <h3 class="text-base font-heading font-semibold text-base-content mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                WLED-Informationen
+            </h3>
+            <dl class="divide-y divide-base-300">
+                <div class="py-2.5 first:pt-0">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Version</dt>
+                    <dd class="text-base font-medium text-base-content">{{ device.wled_version or 'Unbekannt' }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">LED-Anzahl</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ device.led_count or 'Unbekannt' }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Maximale Leistung</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ device.max_power or 'Unbekannt' }} mW</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">WLAN (SSID)</dt>
+                    <dd class="text-base font-medium text-base-content">{{ device.wifi_ssid or 'Unbekannt' }}</dd>
+                    {% if device.wifi_ssid %}
+                    <dd class="text-xs text-secondary mt-1">
+                        Kanal {{ device.wifi_channel or '-' }} &middot; {{ device.wifi_rssi if device.wifi_rssi is not none else '-' }} dBm
+                        {% if device.wifi_bssid %} &middot; BSSID {{ device.wifi_bssid }}{% endif %}
+                    </dd>
+                    {% endif %}
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="spa-card">
+        <div class="spa-card-body">
+            <h3 class="text-base font-heading font-semibold text-base-content mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Status &amp; Zeitstempel
+            </h3>
+            <dl class="divide-y divide-base-300">
+                <div class="py-2.5 first:pt-0">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Status</dt>
+                    <dd class="text-base font-medium
+                        {% if device.is_online %}text-success
+                        {% elif device.last_error %}text-error
+                        {% else %}text-secondary{% endif %}">
+                        {% if device.is_online %}Online{% elif device.last_error %}Offline{% else %}Unbekannt{% endif %}
+                    </dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Zuletzt gesehen</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ device.last_seen|date('Y-m-d H:i:s') if device.last_seen else '-' }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Erstellt</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ device.created_at|date('Y-m-d H:i:s') }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Aktualisiert</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ device.updated_at|date('Y-m-d H:i:s') }}</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+</div>
+
+
+<div class="spa-card mb-6">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content flex items-center gap-2">
+            <svg class="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+            </svg>
+            Aktueller Zustand
+        </h3>
+    </div>
+
+    <div class="spa-card-body">
+        <div id="device-state" hx-get="/devices/{{ device.id|string }}/state" hx-trigger="load, every 10s">
+            <div class="text-center py-8 text-secondary">
+                <span class="loading loading-spinner loading-lg text-primary mx-auto mb-4 block"></span>
+                <p>Lade Gerätestatus...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="spa-card mb-6">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content flex items-center gap-2">
+            <svg class="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+            </svg>
+            Gerätesteuerung
+        </h3>
+    </div>
+
+    <div class="spa-card-body">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+
+            <button
+                hx-post="/devices/{{ device.id|string }}/toggle"
+                hx-trigger="click"
+                hx-target="#device-state"
+                hx-swap="innerHTML"
+                class="p-4 bg-base-200 border border-base-300 rounded-box hover:border-warning/50 transition-colors text-center group"
+            >
+                <svg class="w-7 h-7 text-warning mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <p class="text-sm font-medium text-secondary group-hover:text-base-content transition-colors">Toggle</p>
+            </button>
+
+            <button
+                hx-post="/devices/{{ device.id|string }}/state?on=true"
+                hx-trigger="click"
+                hx-target="#device-state"
+                hx-swap="innerHTML"
+                class="p-4 bg-base-200 border border-base-300 rounded-box hover:border-accent/50 transition-colors text-center group"
+            >
+                <svg class="w-7 h-7 text-accent mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <p class="text-sm font-medium text-secondary group-hover:text-base-content transition-colors">Ein</p>
+            </button>
+
+            <button
+                hx-post="/devices/{{ device.id|string }}/state?on=false"
+                hx-trigger="click"
+                hx-target="#device-state"
+                hx-swap="innerHTML"
+                class="p-4 bg-base-200 border border-base-300 rounded-box hover:border-error/50 transition-colors text-center group"
+            >
+                <svg class="w-7 h-7 text-error mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                <p class="text-sm font-medium text-secondary group-hover:text-base-content transition-colors">Aus</p>
+            </button>
+
+            <button
+                type="button"
+                class="js-refresh-device p-4 bg-base-200 border border-base-300 rounded-box hover:border-primary/50 transition-colors text-center group"
+            >
+                <svg class="w-7 h-7 text-primary mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M4 4v5h5M20 20v-5h-5M4 20L20 4"></path>
+                </svg>
+                <p class="text-sm font-medium text-secondary group-hover:text-base-content transition-colors">Aktualisieren</p>
+            </button>
+        </div>
+
+        <div class="mt-6 border-t border-base-300 pt-6">
+            <button
+                type="button"
+                onclick="toggleAdvancedControls()"
+                aria-expanded="false"
+                class="flex items-center justify-between w-full text-left"
+            >
+                <h4 class="text-base font-heading font-medium text-base-content">Erweiterte Steuerung</h4>
+                <svg id="advanced-icon" class="w-5 h-5 text-secondary transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+
+            <div id="advanced-controls" class="hidden mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="brightness-slider" class="form-label">Helligkeit</label>
+                    <input
+                        type="range"
+                        id="brightness-slider"
+                        min="0"
+                        max="255"
+                        value="128"
+                        oninput="updateBrightnessValue(this.value)"
+                        class="range range-primary range-sm"
+                    >
+                    <div class="flex justify-between text-xs text-secondary mt-1">
+                        <span class="font-numeric">0</span>
+                        <span id="brightness-value" class="font-medium text-base-content font-numeric">128</span>
+                        <span class="font-numeric">255</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="color-picker" class="form-label">Farbe</label>
+                    <input
+                        type="color"
+                        id="color-picker"
+                        value="#ff0000"
+                        class="w-full h-10 bg-base-100 border border-base-300 rounded-field cursor-pointer"
+                    >
+                </div>
+
+                <div>
+                    <label for="effect-select" class="form-label">Effekt</label>
+                    <select id="effect-select" class="form-input">
+                        <option value="">Kein Effekt (Solide Farbe)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="palette-select" class="form-label">Palette</label>
+                    <select id="palette-select" class="form-input">
+                        <option value="">Standard</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <button onclick="applyAdvancedControls()" class="btn btn-primary rounded-field w-full">
+                        Anwenden
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="spa-card">
+    <div class="spa-card-body">
+        <button
+            type="button"
+            class="js-delete-device btn btn-error btn-outline rounded-field w-full"
+        >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            <span>Gerät löschen</span>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle advanced controls
+    function toggleAdvancedControls() {
+        const controls = document.getElementById('advanced-controls');
+        const icon = document.getElementById('advanced-icon');
+
+        controls.classList.toggle('hidden');
+        icon.classList.toggle('rotate-180');
+
+        // Load effects and palettes if not already loaded
+        if (!controls.classList.contains('hidden')) {
+            loadEffects();
+            loadPalettes();
+        }
+    }
+
+    // Update brightness value display
+    function updateBrightnessValue(value) {
+        document.getElementById('brightness-value').textContent = value;
+    }
+
+    // Load effects from device
+    async function loadEffects() {
+        try {
+            const response = await fetch(`/api/v1/devices/{{ device.id|string }}/effects`);
+            if (!response.ok) return;
+            const data = await response.json();
+            const select = document.getElementById('effect-select');
+
+            data.effects.forEach(effect => {
+                const option = document.createElement('option');
+                option.value = effect.id;
+                option.textContent = effect.name || `Effekt ${effect.id}`;
+                select.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Failed to load effects:', error);
+        }
+    }
+
+    // Load palettes from device
+    async function loadPalettes() {
+        try {
+            const response = await fetch(`/api/v1/devices/{{ device.id|string }}/palettes`);
+            if (!response.ok) return;
+            const data = await response.json();
+            const select = document.getElementById('palette-select');
+
+            data.palettes.forEach(palette => {
+                const option = document.createElement('option');
+                option.value = palette.id;
+                option.textContent = palette.name || `Palette ${palette.id}`;
+                select.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Failed to load palettes:', error);
+        }
+    }
+
+    // Apply advanced controls
+    function applyAdvancedControls() {
+        const brightness = document.getElementById('brightness-slider').value;
+        const color = document.getElementById('color-picker').value;
+        const effect = document.getElementById('effect-select').value;
+        const palette = document.getElementById('palette-select').value;
+
+        // Convert hex color to RGB array
+        const hexToRgb = (hex) => {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return [r, g, b];
+        };
+
+        const rgb = hexToRgb(color);
+
+        // Build state object
+        const state = {};
+        if (brightness) state.brightness = parseInt(brightness);
+        if (effect) state.effect = effect;
+        if (palette) state.palette = palette;
+        if (rgb) state.color = rgb;
+
+        // Send state update
+        const params = new URLSearchParams(state);
+        htmx.ajax('POST', `/devices/{{ device.id|string }}/state?${params.toString()}`, { target: '#device-state', swap: 'innerHTML' });
+    }
+
+    // Load state on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initial load
+        htmx.trigger('#device-state', 'load');
+    });
+
+    // Auto-refresh every 10 seconds
+    setInterval(() => {
+        htmx.trigger('#device-state', 'load');
+    }, 10000);
+
+    // "Löschen" button: delete the device, then go back to the list
+    document.querySelectorAll('.js-delete-device').forEach(function(btn) {
+        btn.addEventListener('click', async function() {
+            if (!confirm('Möchtest du dieses Gerät wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.')) {
+                return;
+            }
+            btn.disabled = true;
+            try {
+                const response = await fetch('/api/v1/devices/{{ device.id|string }}', { method: 'DELETE' });
+                if (response.ok || response.status === 204) {
+                    showNotification('success', 'Gerät {{ device.name }} gelöscht');
+                    window.location.href = '/devices';
+                } else {
+                    let detail = '';
+                    try { detail = (await response.json()).detail || ''; } catch (e) {}
+                    showNotification(
+                        'error',
+                        'Löschen fehlgeschlagen (HTTP ' + response.status + '): ' + detail,
+                        8000
+                    );
+                    btn.disabled = false;
+                }
+            } catch (e) {
+                showNotification('error', 'Server nicht erreichbar', 8000);
+                btn.disabled = false;
+            }
+        });
+    });
+
+    // "Aktualisieren" buttons: refresh device info, show feedback, reload page
+    document.querySelectorAll('.js-refresh-device').forEach(function(btn) {
+        btn.addEventListener('click', async function() {
+            btn.disabled = true;
+            const label = btn.querySelector('p');
+            const span = btn.querySelector('span');
+            const original = (span || label || {}).textContent;
+            if (span) { span.textContent = 'Aktualisiere...'; }
+            if (label) { label.textContent = 'Aktualisiere...'; }
+            try {
+                const response = await fetch('/devices/{{ device.id|string }}/refresh', { method: 'POST' });
+                if (response.ok) {
+                    showNotification('success', 'Gerät {{ device.name }} aktualisiert');
+                    window.location.reload();
+                } else {
+                    let detail = '';
+                    try { detail = (await response.json()).detail || ''; } catch (e) {}
+                    showNotification(
+                        'error',
+                        'Aktualisieren fehlgeschlagen (HTTP ' + response.status + '): ' + detail,
+                        8000
+                    );
+                }
+            } catch (e) {
+                showNotification('error', 'Server nicht erreichbar', 8000);
+            } finally {
+                btn.disabled = false;
+                if (span) { span.textContent = original; }
+                if (label) { label.textContent = original; }
+            }
+        });
+    });
+</script>
+{% endblock %}

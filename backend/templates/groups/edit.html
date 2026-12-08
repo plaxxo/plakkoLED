@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Gruppe bearbeiten - plakkoLEDx{% endblock %}
+
+{% block content %}
+
+<nav class="flex items-center gap-2 text-sm text-secondary mb-6" aria-label="Breadcrumb">
+    <a href="/groups" class="hover:text-primary transition-colors">Gruppen</a>
+    <span class="text-secondary/50">/</span>
+    <a href="/groups/{{ group.id }}" class="hover:text-primary transition-colors">{{ group.name }}</a>
+    <span class="text-secondary/50">/</span>
+    <span class="text-base-content font-medium">Bearbeiten</span>
+</nav>
+
+
+<div class="page-header">
+    <div>
+        <h1 class="text-2xl font-heading font-semibold text-base-content">Gruppe bearbeiten</h1>
+        <p class="text-secondary mt-1">Ändere die Eigenschaften der Gruppe "{{ group.name }}"</p>
+    </div>
+
+    <div>
+        <button
+            onclick="location.href='/groups/{{ group.id }}'"
+            class="btn btn-ghost rounded-field text-secondary hover:text-base-content"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            <span>Zurück</span>
+        </button>
+    </div>
+</div>
+
+
+<div class="spa-card mb-6">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Gruppendetails bearbeiten</h3>
+    </div>
+
+    <div class="spa-card-body">
+        <form
+            hx-put="/api/v1/groups/{{ group.id }}"
+            hx-target="#form-response"
+            hx-swap="innerHTML"
+            class="space-y-5"
+        >
+
+            <div>
+                <label for="name" class="form-label">Gruppenname *</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ group.name }}"
+                    required
+                    placeholder="Wohnzimmer"
+                    maxlength="100"
+                    class="form-input"
+                >
+            </div>
+
+            <div>
+                <label for="description" class="form-label">Beschreibung (optional)</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="3"
+                    placeholder="Beschreibung der Gruppe und ihres Verwendungszwecks..."
+                    maxlength="500"
+                    class="form-input resize-none"
+                >{{ group.description or '' }}</textarea>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button type="submit" class="btn btn-primary rounded-field">
+                    Änderungen speichern
+                </button>
+                <button
+                    type="button"
+                    onclick="location.href='/groups/{{ group.id }}'"
+                    class="btn btn-ghost rounded-field text-secondary hover:text-base-content"
+                >
+                    Abbrechen
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="spa-card mb-6">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Geräteverwaltung</h3>
+        <p class="text-secondary text-sm mt-0.5">Verwalte die Geräte in dieser Gruppe</p>
+    </div>
+
+    <div class="spa-card-body">
+        <div class="mb-4">
+            <p class="text-sm font-medium text-secondary mb-2">Geräte in dieser Gruppe:</p>
+            <div id="group-devices-list" class="flex flex-wrap gap-2">
+                {% for device in group.devices %}
+                <span class="badge gap-1.5 rounded-[2px] border-primary/30 text-primary py-2">
+                    <span class="device-status
+                        {% if device.is_online %}status-online
+                        {% elif device.last_error %}status-offline
+                        {% else %}status-unknown{% endif %}"></span>
+                    <span>{{ device.name }}</span>
+                    <button
+                        hx-delete="/api/v1/groups/{{ group.id }}/devices/{{ device.id }}"
+                        hx-confirm="Möchtest du {{ device.name }} wirklich aus dieser Gruppe entfernen?"
+                        hx-target="#group-devices-list"
+                        hx-swap="none"
+                        onclick="this.closest('span').remove();"
+                        aria-label="{{ device.name }} aus Gruppe entfernen"
+                        class="text-error hover:text-error/80"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="border-t border-base-300 pt-4">
+            <p class="text-sm font-medium text-secondary mb-2">Geräte hinzufügen:</p>
+            <div class="mb-4">
+                <div class="relative">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-secondary/60 pointer-events-none"
+                         fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input
+                        type="text"
+                        id="add-device-search"
+                        placeholder="Suche nach Geräten..."
+                        oninput="filterAvailableDevices()"
+                        class="form-input pl-10 pr-10"
+                    >
+                </div>
+            </div>
+
+            <div id="available-devices" class="max-h-48 overflow-y-auto border border-base-300 rounded-field">
+                {% set group_device_ids = group.devices | map(attribute='id') | list %}
+                {% for device in all_devices if device.id not in group_device_ids %}
+                <div class="p-3 border-b border-base-300 last:border-b-0 hover:bg-base-200/60 transition-colors"
+                     data-device-id="{{ device.id }}"
+                     data-device-name="{{ device.name }}">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="device-status
+                                {% if device.is_online %}status-online
+                                {% elif device.last_error %}status-offline
+                                {% else %}status-unknown{% endif %}"></span>
+                            <div>
+                                <div class="font-medium text-base-content">{{ device.name }}</div>
+                                <div class="text-sm text-secondary js-device-ip font-numeric">{{ device.ip_address }}</div>
+                            </div>
+                        </div>
+                        <button
+                            hx-post="/api/v1/groups/{{ group.id }}/devices/{{ device.id }}"
+                            hx-trigger="click"
+                            hx-target="#group-devices-list"
+                            hx-swap="none"
+                            onclick="addDeviceToList('{{ device.id }}', '{{ device.name }}', {{ device.is_online|lower }}); this.closest('div').remove();"
+                            class="btn btn-primary btn-xs rounded-field"
+                        >
+                            Hinzufügen
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div id="form-response" class="mt-6"></div>
+
+
+<div class="spa-card mt-6 !border-error/30">
+    <div class="spa-card-header !border-error/30">
+        <h3 class="text-base font-heading font-semibold text-error flex items-center gap-2">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            Gefahrzone
+        </h3>
+    </div>
+
+    <div class="spa-card-body">
+        <div class="flex items-start gap-3">
+            <svg class="w-6 h-6 text-error shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            <div>
+                <h4 class="text-base font-medium text-error">Gruppe löschen</h4>
+                <p class="text-secondary text-sm mt-1">
+                    Das Löschen einer Gruppe kann nicht rückgängig gemacht werden.
+                    Die Geräte selbst werden jedoch nicht gelöscht, sondern nur aus der Gruppe entfernt.
+                </p>
+                <button
+                    hx-delete="/api/v1/groups/{{ group.id }}"
+                    hx-confirm="Möchtest du diese Gruppe wirklich löschen? Die Geräte in der Gruppe werden nicht gelöscht."
+                    hx-target="body"
+                    hx-swap="none"
+                    onclick="location.href='/groups'"
+                    class="btn btn-error btn-outline btn-sm rounded-field mt-4"
+                >
+                    Gruppe löschen
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter available devices
+    function filterAvailableDevices() {
+        const searchTerm = document.getElementById('add-device-search').value.toLowerCase();
+        const devices = document.querySelectorAll('#available-devices > div');
+
+        devices.forEach(device => {
+            const name = device.dataset.deviceName.toLowerCase();
+            const ipEl = device.querySelector('.js-device-ip');
+            const ip = ipEl ? ipEl.textContent.toLowerCase() : '';
+
+            if (name.includes(searchTerm) || ip.includes(searchTerm)) {
+                device.style.display = 'block';
+            } else {
+                device.style.display = 'none';
+            }
+        });
+    }
+
+    // Add device to group devices list
+    function addDeviceToList(deviceId, deviceName, isOnline) {
+        const list = document.getElementById('group-devices-list');
+        const statusClass = isOnline ? 'status-online' : (isOnline === false ? 'status-offline' : 'status-unknown');
+
+        list.innerHTML += `
+            <span class="badge gap-1.5 rounded-[2px] border-primary/30 text-primary py-2">
+                <span class="device-status ${statusClass}"></span>
+                <span>${deviceName}</span>
+                <button
+                    hx-delete="/api/v1/groups/{{ group.id }}/devices/${deviceId}"
+                    hx-confirm="Möchtest du ${deviceName} wirklich aus dieser Gruppe entfernen?"
+                    hx-target="#group-devices-list"
+                    hx-swap="none"
+                    onclick="this.closest('span').remove();"
+                    class="text-error hover:text-error/80"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </span>
+        `;
+    }
+
+    // HTMX success handler
+    document.body.addEventListener('htmx:afterRequest', function(evt) {
+        if (evt.detail.successful && evt.detail.requestConfig.path.includes('/groups/{{ group.id }}')) {
+            const response = document.getElementById('form-response');
+            if (response && response.textContent.includes('updated')) {
+                setTimeout(() => {
+                    location.href = '/groups/{{ group.id }}';
+                }, 1000);
+            }
+        }
+    });
+</script>
+{% endblock %}

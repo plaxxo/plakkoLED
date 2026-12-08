@@ -1,0 +1,194 @@
+/* plakkoLEDx — "Modern Spa" design system
+   Build:  npm run build:css  →  backend/static/css/app.css
+   Watch:  npm run watch:css
+   Source of truth for all styling; templates consume DaisyUI/Tailwind classes. */
+
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/* ---- plakkospa theme: calm sage/teal, sharp corners, clear borders ---- */
+@plugin "daisyui/theme" {
+  name: "plakkospa";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --radius-selector: 2px;
+  --radius-field: 2px;
+  --radius-box: 4px;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+
+  --color-base-100: #ffffff;   /* card surface */
+  --color-base-200: #f5f4ef;  /* page background, muted fills */
+  --color-base-300: #e4e3db;   /* hairline borders */
+  --color-base-content: #292524;
+
+  --color-primary: #0e7490;   /* calm teal */
+  --color-primary-content: #ffffff;
+  --color-secondary: #57534e; /* sage stone */
+  --color-secondary-content: #ffffff;
+  --color-accent: #047857;    /* spa green (ON state) */
+  --color-accent-content: #ffffff;
+  --color-neutral: #292524;
+  --color-neutral-content: #f5f4ef;
+
+  --color-info: #0369a1;
+  --color-info-content: #ffffff;
+  --color-success: #047857;
+  --color-success-content: #ffffff;
+  --color-warning: #b45309;
+  --color-warning-content: #ffffff;
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+}
+
+@theme {
+  --font-heading: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Scan templates (outside this directory) for utility usage */
+@source "../backend/templates";
+@source "../backend/static/js";
+
+/* ---- Base ---- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-base-200 font-sans text-base-content antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-heading;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---- Components ---- */
+@layer components {
+  /* Page title block */
+  .page-header {
+    @apply flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6;
+  }
+
+  /* Sharp bordered card (DaisyUI card, explicit radius/border) */
+  .spa-card {
+    @apply card bg-base-100 border border-base-300 rounded-box shadow-none;
+  }
+
+  .spa-card-header {
+    @apply p-5 border-b border-base-300;
+  }
+
+  .spa-card-body {
+    @apply p-5;
+  }
+
+  /* Form elements (used by existing templates) */
+  .form-label {
+    @apply block text-sm font-medium text-secondary mb-1.5;
+  }
+
+  .form-input {
+    @apply w-full px-3 py-2.5 bg-base-100 border border-base-300 rounded-field
+           text-base-content text-sm transition-colors
+           focus:border-primary focus:outline-none
+           focus:ring-2 focus:ring-primary/20;
+  }
+
+  .form-input::placeholder {
+    @apply text-base-content/40;
+  }
+
+  /* Square status dot for device state */
+  .device-status {
+    @apply inline-block w-2.5 h-2.5 rounded-[2px] flex-shrink-0;
+  }
+
+  .device-status.status-online  { @apply bg-success; }
+  .device-status.status-offline { @apply bg-error; }
+  .device-status.status-unknown { @apply bg-warning; }
+}
+
+/* ---- Utilities ---- */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Subtle styled scrollbar for device lists */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-base-300);
+    border-radius: 0;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--color-secondary);
+  }
+
+  /* Numbers in stats/tables */
+  .font-numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Animations used by app.js for HTMX swaps and toasts */
+  .animate-fade-in {
+    animation: spaFadeIn 0.25s ease-out;
+  }
+
+  .animate-fade-out {
+    animation: spaFadeOut 0.2s ease-in forwards;
+  }
+
+  .animate-slide-up {
+    animation: spaSlideUp 0.3s ease-out;
+  }
+}
+
+@keyframes spaFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes spaFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes spaSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

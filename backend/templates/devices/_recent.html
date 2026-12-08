@@ -1,0 +1,42 @@
+{% if items %}
+<ul class="divide-y divide-base-300">
+    {% for device in items %}
+    <li class="flex items-center gap-3 py-3">
+
+        <span
+            class="device-status shrink-0
+                {% if device.is_online %}status-online
+                {% elif device.last_error %}status-offline
+                {% else %}status-unknown{% endif %}"
+            title="{% if device.is_online %}Online (zuletzt gesehen: {{ device.last_seen|date('Y-m-d H:i') if device.last_seen }}){% elif device.last_error %}Offline: {{ device.last_error }}{% else %}Unbekannt{% endif %}"
+        ></span>
+
+        <div class="min-w-0 flex-1">
+            <a href="/devices/{{ device.id|string }}"
+               class="block text-sm font-medium text-base-content hover:text-primary truncate">
+                {{ device.name }}
+            </a>
+            <p class="text-xs text-secondary truncate">
+                <span class="font-numeric">{{ device.ip_address }}</span>
+                {% if device.group %} &middot; {{ device.group.name }}{% endif %}
+            </p>
+        </div>
+
+        <span class="text-xs text-secondary shrink-0 font-numeric">
+            {{ device.updated_at|date('Y-m-d H:i') }}
+        </span>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="text-center py-8">
+    <svg class="w-12 h-12 text-base-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <p class="text-base font-medium text-base-content">Keine Geräte gefunden</p>
+    <p class="text-sm text-secondary mt-1">
+        Scanne nach Geräten oder füge manuell eines hinzu.
+    </p>
+</div>
+{% endif %}

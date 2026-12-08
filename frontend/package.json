@@ -1,0 +1,27 @@
+{
+  "name": "plakkoledx-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CSS build (Tailwind v4 + DaisyUI) and 3D scene editor bundle (TypeScript + three.js) for plakkoLEDx backend UI",
+  "scripts": {
+    "build:css": "tailwindcss -i ./input.css -o ../backend/static/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./input.css -o ../backend/static/css/app.css --watch",
+    "build:js": "esbuild src/scene3d/main.ts --bundle --minify --outfile=../backend/static/js/scene3d.js",
+    "watch:js": "esbuild src/scene3d/main.ts --bundle --outfile=../backend/static/js/scene3d.js --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "@types/three": "^0.170.0",
+    "daisyui": "^5.0.0",
+    "esbuild": "^0.24.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "allowScripts": {
+    "esbuild@0.24.2": true
+  }
+}

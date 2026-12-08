@@ -1,0 +1,10 @@
+# Keep the Docker build context lean; backend/ is copied flat into /app
+backend/venv/
+backend/tests/
+backend/data/
+backend/logs/
+backend/.pytest_cache/
+**/__pycache__/
+.git/
+.env
+*.db

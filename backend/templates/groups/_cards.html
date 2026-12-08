@@ -1,0 +1,92 @@
+{% if groups|length == 0 %}
+<div class="spa-card p-12 text-center col-span-full">
+    <svg class="w-16 h-16 text-base-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+    </svg>
+    <h3 class="text-lg font-heading font-semibold text-base-content mb-2">Keine Gruppen gefunden</h3>
+    {% if q %}
+    <p class="text-secondary mb-6">Keine Gruppe entspricht deiner Suche.</p>
+    {% else %}
+    <p class="text-secondary mb-6">Erstelle eine neue Gruppe, um Geräte gemeinsam zu steuern.</p>
+    <button
+        onclick="location.href='/groups/new'"
+        class="btn btn-primary rounded-field"
+    >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+        <span>Erste Gruppe erstellen</span>
+    </button>
+    {% endif %}
+</div>
+{% endif %}
+
+{% for group in groups %}
+<div class="group-card spa-card">
+    <div class="spa-card-header">
+        <div class="flex justify-between items-center gap-2">
+            <h3 class="font-heading font-semibold text-base-content truncate">{{ group.name }}</h3>
+            {% if group.devices %}
+            <span class="badge badge-outline rounded-[2px] border-primary/30 text-primary shrink-0">{{ group.devices|length }} Geräte</span>
+            {% else %}
+            <span class="badge badge-ghost rounded-[2px] text-secondary shrink-0">0 Geräte</span>
+            {% endif %}
+        </div>
+        {% if group.description %}
+        <p class="text-sm text-secondary mt-1 truncate">{{ group.description }}</p>
+        {% endif %}
+    </div>
+    <div class="spa-card-body">
+        <div class="flex justify-between items-center">
+            <div class="flex gap-2">
+                <a href="/groups/{{ group.id }}"
+                   class="btn btn-ghost btn-sm rounded-field text-primary hover:text-primary">
+                    Details
+                </a>
+                <button
+                    hx-post="/api/v1/groups/{{ group.id }}/on"
+                    hx-trigger="click"
+                    class="btn btn-accent btn-sm rounded-field"
+                >
+                    <span>ON</span>
+                </button>
+                <button
+                    hx-post="/api/v1/groups/{{ group.id }}/off"
+                    hx-trigger="click"
+                    class="btn btn-ghost btn-sm rounded-field text-secondary hover:text-base-content"
+                >
+                    <span>OFF</span>
+                </button>
+            </div>
+            <div class="flex gap-1">
+                <button
+                    onclick="location.href='/groups/{{ group.id }}/edit'"
+                    class="btn btn-ghost btn-xs rounded-[2px] text-secondary/70 hover:text-primary"
+                    title="Bearbeiten"
+                    aria-label="Gruppe bearbeiten"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                </button>
+                <button
+                    hx-delete="/api/v1/groups/{{ group.id }}"
+                    hx-confirm="Möchtest du diese Gruppe wirklich löschen? Die Geräte in der Gruppe werden nicht gelöscht."
+                    hx-target="closest .group-card"
+                    hx-swap="outerHTML"
+                    class="btn btn-ghost btn-xs rounded-[2px] text-secondary/70 hover:text-error"
+                    title="Löschen"
+                    aria-label="Gruppe löschen"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}

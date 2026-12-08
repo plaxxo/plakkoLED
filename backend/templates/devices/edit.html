@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Gerät bearbeiten - plakkoLEDx{% endblock %}
+
+{% block content %}
+
+<nav class="flex items-center gap-2 text-sm text-secondary mb-6" aria-label="Breadcrumb">
+    <a href="/devices" class="hover:text-primary transition-colors">Geräte</a>
+    <span class="text-secondary/50">/</span>
+    <a href="/devices/{{ device.id|string }}" class="hover:text-primary transition-colors">{{ device.name }}</a>
+    <span class="text-secondary/50">/</span>
+    <span class="text-base-content font-medium">Bearbeiten</span>
+</nav>
+
+
+<div class="page-header">
+    <div>
+        <h1 class="text-2xl font-heading font-semibold text-base-content">Gerät bearbeiten</h1>
+        <p class="text-secondary mt-1">Ändere die Eigenschaften von "{{ device.name }}"</p>
+    </div>
+
+    <div>
+        <button
+            onclick="location.href='/devices/{{ device.id|string }}'"
+            class="btn btn-ghost rounded-field text-secondary hover:text-base-content"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            <span>Zurück</span>
+        </button>
+    </div>
+</div>
+
+
+{% if error %}
+<div role="alert" class="alert alert-error rounded-field text-sm mb-6">
+    <span>{{ error }}</span>
+</div>
+{% endif %}
+
+
+<div class="spa-card">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Geräteinformationen bearbeiten</h3>
+    </div>
+
+    <div class="spa-card-body">
+        <form
+            method="post"
+            action="/devices/{{ device.id|string }}/edit"
+            class="space-y-5"
+        >
+
+            <div>
+                <label for="name" class="form-label">Name *</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ device.name }}"
+                    required
+                    placeholder="Wohnzimmer-Licht"
+                    maxlength="100"
+                    class="form-input"
+                >
+            </div>
+
+            <div>
+                <label for="ip_address" class="form-label">IP-Adresse *</label>
+                <input
+                    type="text"
+                    id="ip_address"
+                    name="ip_address"
+                    value="{{ device.ip_address }}"
+                    required
+                    placeholder="192.168.1.100"
+                    pattern="^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+                    title="Bitte eine gültige IPv4-Adresse eingeben"
+                    class="form-input"
+                >
+            </div>
+
+            <div>
+                <label for="port" class="form-label">Port</label>
+                <input
+                    type="number"
+                    id="port"
+                    name="port"
+                    value="{{ device.port }}"
+                    min="1"
+                    max="65535"
+                    class="form-input"
+                >
+            </div>
+
+            <div>
+                <label for="hostname" class="form-label">Hostname (optional)</label>
+                <input
+                    type="text"
+                    id="hostname"
+                    name="hostname"
+                    value="{{ device.hostname or '' }}"
+                    placeholder="wled-123456.local"
+                    maxlength="255"
+                    class="form-input"
+                >
+            </div>
+
+            <div>
+                <label for="mac_address" class="form-label">MAC-Adresse (optional)</label>
+                <input
+                    type="text"
+                    id="mac_address"
+                    name="mac_address"
+                    value="{{ device.mac_address or '' }}"
+                    placeholder="AA:BB:CC:DD:EE:FF"
+                    pattern="^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$"
+                    class="form-input"
+                >
+            </div>
+
+            <div>
+                <label for="description" class="form-label">Beschreibung (optional)</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="3"
+                    placeholder="Beschreibung des Geräts..."
+                    maxlength="500"
+                    class="form-input resize-none"
+                >{{ device.description or '' }}</textarea>
+            </div>
+
+            <div>
+                <label for="group_id" class="form-label">Gruppe (optional)</label>
+                <select
+                    id="group_id"
+                    name="group_id"
+                    class="form-input"
+                >
+                    <option value="">Keine Gruppe</option>
+                    {% for group in groups %}
+                    <option value="{{ group.id }}" {% if device.group and device.group.id == group.id %}selected{% endif %}>{{ group.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button type="submit" class="btn btn-primary rounded-field">
+                    Änderungen speichern
+                </button>
+                <button
+                    type="button"
+                    onclick="location.href='/devices/{{ device.id|string }}'"
+                    class="btn btn-ghost rounded-field text-secondary hover:text-base-content"
+                >
+                    Abbrechen
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="spa-card mt-6 !border-error/30">
+    <div class="spa-card-header !border-error/30">
+        <h3 class="text-base font-heading font-semibold text-error flex items-center gap-2">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            Gefahrzone
+        </h3>
+    </div>
+
+    <div class="spa-card-body">
+        <div class="flex items-start gap-3">
+            <svg class="w-6 h-6 text-error shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            <div>
+                <h4 class="text-base font-medium text-error">Gerät löschen</h4>
+                <p class="text-secondary text-sm mt-1">
+                    Das Löschen eines Geräts kann nicht rückgängig gemacht werden.
+                    Alle mit diesem Gerät verbundenen Daten werden ebenfalls gelöscht.
+                </p>
+                <form
+                    method="post"
+                    action="/devices/{{ device.id|string }}/delete"
+                    onsubmit="return confirm('Möchtest du dieses Gerät wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.')"
+                >
+                    <button type="submit" class="btn btn-error btn-outline btn-sm rounded-field mt-4">
+                        Gerät löschen
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

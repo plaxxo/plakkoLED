@@ -1,0 +1,64 @@
+{% if items %}
+<div class="spa-card">
+    <div class="spa-card-header flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-heading font-semibold text-base-content">Protokoll</h2>
+        <p class="text-xs text-secondary" role="status" aria-live="polite">
+            <span id="log-count" class="font-numeric">{{ total }}</span> Einträge
+            {% if has_more %}(neueste {{ items|length }}){% endif %}
+        </p>
+    </div>
+
+    <div class="spa-card-body">
+        <div class="overflow-x-auto">
+            <table class="table w-full">
+                <thead>
+                    <tr class="text-xs text-secondary">
+                        <th class="w-32">Zeit</th>
+                        <th class="w-28">Level</th>
+                        <th class="w-48">Quelle</th>
+                        <th>Nachricht</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-base-300">
+                    {% for entry in items %}
+                    <tr class="hover:bg-base-200/50 align-top">
+                        <td class="text-xs text-secondary font-numeric whitespace-nowrap"
+                            title="{{ entry.ts|date('Y-m-d H:i:s') }}">
+                            {{ entry.ts|rel_time }}
+                        </td>
+                        <td>
+                            {% if entry.level == 'ERROR' %}
+                            <span class="badge badge-error badge-sm rounded-field">ERROR</span>
+                            {% elif entry.level == 'WARNING' %}
+                            <span class="badge badge-warning badge-sm rounded-field">WARN</span>
+                            {% else %}
+                            <span class="badge badge-ghost badge-sm rounded-field">INFO</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-xs text-secondary truncate max-w-48" title="{{ entry.source }}">
+                            {{ entry.source }}
+                        </td>
+                        <td class="text-sm text-base-content break-words">
+                            <span class="font-mono text-xs">{{ entry.message }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="spa-card">
+    <div class="spa-card-body text-center py-10">
+        <svg class="w-12 h-12 text-base-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <p class="text-base font-medium text-base-content">Keine Log-Einträge</p>
+        <p class="text-sm text-secondary mt-1">
+            Es wurden noch keine Ereignisse aufgezeichnet{% if q or level %}, die den Filtern entsprechen{% endif %}.
+        </p>
+    </div>
+</div>
+{% endif %}

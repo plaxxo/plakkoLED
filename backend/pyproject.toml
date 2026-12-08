@@ -1,0 +1,68 @@
+[project]
+name = "plakkoLEDx-backend"
+version = "0.1.0"
+description = "WLED Server Backend - Geräteverwaltung und Lichtsteuerung"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Oli", email = "oli@example.com"}
+]
+
+dependencies = [
+    "fastapi==0.104.1",
+    "uvicorn[standard]==0.24.0",
+    "python-multipart==0.0.6",
+    "sqlalchemy==2.0.23",
+    "aiosqlite==0.19.0",
+    "alembic==1.12.1",
+    "python-wled==0.20.0",
+    "aiozeroconf==0.14.0",
+    "pydantic==2.5.2",
+    "pydantic-settings==2.1.0",
+    "jinja2==3.1.2",
+    "aiohttp==3.8.6",
+    "python-dotenv==1.0.0",
+    "anyio==4.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==7.4.3",
+    "pytest-asyncio==0.21.1",
+    "httpx==0.25.2",
+    "ruff==0.1.6",
+    "mypy==1.6.1",
+]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "ASYNC"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+
+[tool.pyright]
+pythonVersion = "3.11"
+typeCheckingMode = "basic"

@@ -1,0 +1,69 @@
+{% if state %}
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div class="flex items-center gap-4">
+        <span
+            class="device-status w-4 h-4 {% if state.on %}status-online{% else %}status-offline{% endif %}"
+        ></span>
+        <div>
+            <p class="text-lg font-heading font-semibold text-base-content">
+                {% if state.on %}Eingeschaltet{% else %}Ausgeschaltet{% endif %}
+            </p>
+            <p class="text-xs text-secondary">
+                {% if state.on %}
+                    Helligkeit: {{ ((state.brightness / 255 * 100)|round|int) }}% ({{ state.brightness }}/255)
+                {% else %}
+                    Gerät ist aus
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 text-sm text-secondary">
+        {% if state.effect is not none %}
+        <div>
+            <span class="text-xs text-secondary/70 block">Effekt</span>
+            <span class="font-medium text-base-content">{{ state.effect }}</span>
+        </div>
+        {% endif %}
+        {% if state.palette is not none %}
+        <div>
+            <span class="text-xs text-secondary/70 block">Palette</span>
+            <span class="font-medium text-base-content">{{ state.palette }}</span>
+        </div>
+        {% endif %}
+        {% if state.color %}
+        <div>
+            <span class="text-xs text-secondary/70 block">Farbe</span>
+            <span class="inline-block w-4 h-4 rounded-[2px] border border-base-300 align-middle"
+                  style="background-color: rgb({{ state.color[0] }}, {{ state.color[1] }}, {{ state.color[2] }});">
+            </span>
+            <span class="font-mono text-xs text-secondary align-middle">
+                {{ state.color[0] }},{{ state.color[1] }},{{ state.color[2] }}
+            </span>
+        </div>
+        {% endif %}
+        {% if state.speed is not none %}
+        <div>
+            <span class="text-xs text-secondary/70 block">Tempo</span>
+            <span class="font-medium text-base-content">{{ state.speed }}</span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div role="alert" class="alert alert-warning rounded-field items-start text-sm">
+    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 9v2m0 4h.01M12 3l9.5 16H2.5L12 3z"></path>
+    </svg>
+    <div>
+        <p class="font-medium">
+            Gerät nicht erreichbar
+        </p>
+        <p class="text-xs">
+            {{ device.name }} ({{ device.ip_address }}:{{ device.port }}) antwortet nicht.
+            Prüfe, ob Gerät und Server im selben Netzwerk sind.
+        </p>
+    </div>
+</div>
+{% endif %}

@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Gerät hinzufügen - plakkoLEDx{% endblock %}
+
+{% block content %}
+
+<nav class="flex items-center gap-2 text-sm text-secondary mb-6" aria-label="Breadcrumb">
+    <a href="/devices" class="hover:text-primary transition-colors">Geräte</a>
+    <span class="text-secondary/50">/</span>
+    <span class="text-base-content font-medium">Neues Gerät</span>
+</nav>
+
+
+<div class="page-header">
+    <div>
+        <h1 class="text-2xl font-heading font-semibold text-base-content">Neues Gerät hinzufügen</h1>
+        <p class="text-secondary mt-1">Füge ein WLED-Gerät manuell hinzu oder wähle aus den entdeckten Geräten</p>
+    </div>
+</div>
+
+
+<div class="spa-card mb-6" id="discovered-devices-section">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Entdeckte Geräte</h3>
+        <p class="text-secondary text-sm mt-0.5">Wähle aus den kürzlich entdeckten Geräten oder scanne nach neuen</p>
+    </div>
+
+    <div class="spa-card-body">
+        <div class="mb-4">
+            <button
+                type="button"
+                onclick="scanDiscoveredDevices()"
+                id="scan-button"
+                class="btn btn-outline btn-primary rounded-field btn-sm"
+            >
+                <span id="scan-spinner" class="hidden loading loading-spinner loading-xs"></span>
+                <span>Geräte scannen</span>
+            </button>
+        </div>
+
+        <div id="discovered-devices-list" hx-get="/api/v1/discovery/devices" hx-trigger="load">
+            <div class="text-center py-8 text-secondary">
+                <span class="loading loading-spinner loading-lg text-primary mx-auto mb-4 block"></span>
+                <p>Lade entdeckte Geräte...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if error %}
+<div role="alert" class="alert alert-error rounded-field text-sm mb-6">
+    <span>{{ error }}</span>
+</div>
+{% endif %}
+
+
+<div class="spa-card">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Manuelle Eingabe</h3>
+        <p class="text-secondary text-sm mt-0.5">Gib die Gerätedaten manuell ein</p>
+    </div>
+
+    <div class="spa-card-body">
+        <form
+            method="post"
+            action="/devices/new"
+            class="space-y-5"
+        >
+
+            <div>
+                <label for="ip_address" class="form-label">IP-Adresse *</label>
+                <input
+                    type="text"
+                    id="ip_address"
+                    name="ip_address"
+                    required
+                    placeholder="192.168.1.100"
+                    pattern="^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$"
+                    title="Bitte eine gültige IPv4-Adresse eingeben"
+                    class="form-input"
+                >
+                <p class="text-xs text-secondary mt-1">Beispiel: 192.168.1.100 oder wled-123456.local</p>
+            </div>
+
+            <div>
+                <label for="name" class="form-label">Name *</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    required
+                    placeholder="Wohnzimmer-Licht"
+                    maxlength="100"
+                    class="form-input"
+                >
+            </div>
+
+            <div>
+                <label for="port" class="form-label">Port</label>
+                <input
+                    type="number"
+                    id="port"
+                    name="port"
+                    value="80"
+                    min="1"
+                    max="65535"
+                    class="form-input"
+                >
+                <p class="text-xs text-secondary mt-1">Standard: 80 (HTTP) oder 8080 (alternativ)</p>
+            </div>
+
+            <div>
+                <label for="hostname" class="form-label">Hostname (optional)</label>
+                <input
+                    type="text"
+                    id="hostname"
+                    name="hostname"
+                    placeholder="wled-123456.local"
+                    maxlength="255"
+                    class="form-input"
+                >
+            </div>
+
+            <div>
+                <label for="mac_address" class="form-label">MAC-Adresse (optional)</label>
+                <input
+                    type="text"
+                    id="mac_address"
+                    name="mac_address"
+                    placeholder="AA:BB:CC:DD:EE:FF"
+                    pattern="^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$"
+                    class="form-input"
+                >
+            </div>
+
+            <div>
+                <label for="description" class="form-label">Beschreibung (optional)</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="3"
+                    placeholder="Beschreibung des Geräts..."
+                    maxlength="500"
+                    class="form-input resize-none"
+                ></textarea>
+            </div>
+
+            <div>
+                <label for="group_id" class="form-label">Gruppe (optional)</label>
+                <select
+                    id="group_id"
+                    name="group_id"
+                    class="form-input"
+                >
+                    <option value="">Keine Gruppe</option>
+                    {% for group in groups %}
+                    <option value="{{ group.id }}">{{ group.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="flex gap-3 pt-2">
+                <button type="submit" class="btn btn-primary rounded-field">
+                    Gerät erstellen
+                </button>
+                <button
+                    type="button"
+                    onclick="location.href='/devices'"
+                    class="btn btn-ghost rounded-field text-secondary hover:text-base-content"
+                >
+                    Abbrechen
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div id="form-response" class="mt-6"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load discovered devices
+    async function loadDiscoveredDevices() {
+        try {
+            const container = document.getElementById('discovered-devices-list');
+            const response = await fetch('/api/v1/discovery/devices');
+            if (!response.ok) {
+                container.innerHTML = `
+                    <div class="text-center py-4 text-error">
+                        <p>Fehler beim Laden der entdeckten Geräte</p>
+                    </div>
+                `;
+                return;
+            }
+            const data = await response.json();
+
+            if (data.devices && data.devices.length > 0) {
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        ${data.devices.map(device => `
+                            <div class="border border-base-300 rounded-box p-4 bg-base-100 hover:bg-base-200/60 cursor-pointer transition-colors"
+                                 onclick="selectDiscoveredDevice('${device.name}', '${device.addresses[0]}', ${device.port}, '${device.hostname || ''}')">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-medium text-base-content">${device.name}</h4>
+                                    <span class="badge badge-success badge-sm rounded-[2px]">Neu entdeckt</span>
+                                </div>
+                                <p class="text-sm text-secondary">IP: ${device.addresses.join(', ')}</p>
+                                <p class="text-sm text-secondary">Port: ${device.port}</p>
+                                ${device.hostname ? `<p class="text-xs text-secondary/70">Hostname: ${device.hostname}</p>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-secondary">
+                        <p>Keine Geräte entdeckt</p>
+                        <p class="text-sm mt-1">Klicke auf "Geräte scannen", um nach Geräten zu suchen</p>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            console.error('Failed to load discovered devices:', error);
+            document.getElementById('discovered-devices-list').innerHTML = `
+                <div class="text-center py-4 text-error">
+                    <p>Fehler beim Laden der entdeckten Geräte</p>
+                </div>
+            `;
+        }
+    }
+
+    // Trigger a discovery scan, then reload the discovered devices list
+    async function scanDiscoveredDevices() {
+        const spinner = document.getElementById('scan-spinner');
+        if (spinner) spinner.classList.remove('hidden');
+        try {
+            await fetch('/api/v1/discovery/scan', { method: 'POST' });
+        } catch (error) {
+            console.error('Scan failed:', error);
+        } finally {
+            if (spinner) spinner.classList.add('hidden');
+            await loadDiscoveredDevices();
+        }
+    }
+
+    // Select discovered device and fill form
+    function selectDiscoveredDevice(name, ip, port, hostname) {
+        document.getElementById('name').value = name || 'WLED-' + ip;
+        document.getElementById('ip_address').value = ip;
+        document.getElementById('port').value = port || 80;
+        if (hostname) {
+            document.getElementById('hostname').value = hostname;
+        }
+
+        // Scroll to form
+        document.querySelector('form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Load data on page load
+    loadDiscoveredDevices();
+</script>
+{% endblock %}

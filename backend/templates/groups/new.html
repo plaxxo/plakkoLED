@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Gruppe erstellen - plakkoLEDx{% endblock %}
+
+{% block content %}
+
+<nav class="flex items-center gap-2 text-sm text-secondary mb-6" aria-label="Breadcrumb">
+    <a href="/groups" class="hover:text-primary transition-colors">Gruppen</a>
+    <span class="text-secondary/50">/</span>
+    <span class="text-base-content font-medium">Neue Gruppe</span>
+</nav>
+
+
+<div class="page-header">
+    <div>
+        <h1 class="text-2xl font-heading font-semibold text-base-content">Neue Gruppe erstellen</h1>
+        <p class="text-secondary mt-1">Erstelle eine Gruppe, um mehrere Geräte gemeinsam zu steuern</p>
+    </div>
+</div>
+
+
+<div class="spa-card mb-6">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Gruppendetails</h3>
+    </div>
+
+    <div class="spa-card-body">
+        <form id="group-form" class="space-y-5">
+
+            <div>
+                <label for="name" class="form-label">Gruppenname *</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    required
+                    placeholder="Wohnzimmer"
+                    maxlength="100"
+                    class="form-input"
+                >
+            </div>
+
+            <div>
+                <label for="description" class="form-label">Beschreibung (optional)</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="3"
+                    placeholder="Beschreibung der Gruppe und ihres Verwendungszwecks..."
+                    maxlength="500"
+                    class="form-input resize-none"
+                ></textarea>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="spa-card mb-6">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Geräte auswählen</h3>
+        <p class="text-secondary text-sm mt-0.5">Wähle die Geräte aus, die zu dieser Gruppe gehören sollen</p>
+    </div>
+
+    <div class="spa-card-body">
+
+        <div class="mb-4">
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-secondary/60 pointer-events-none"
+                     fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input
+                    type="text"
+                    id="device-search"
+                    placeholder="Suche nach Geräten..."
+                    oninput="filterDevices()"
+                    class="form-input pl-10 pr-10"
+                >
+                <button
+                    onclick="document.getElementById('device-search').value = ''; filterDevices();"
+                    aria-label="Suche löschen"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-secondary/60 hover:text-base-content transition-colors"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="device-list" class="max-h-64 overflow-y-auto border border-base-300 rounded-field">
+            {% for device in all_devices %}
+            <div class="device-checkbox p-3 border-b border-base-300 last:border-b-0 hover:bg-base-200/60 cursor-pointer transition-colors has-[:checked]:bg-primary/5 has-[:checked]:border-primary/40"
+                 data-device-id="{{ device.id }}"
+                 data-device-name="{{ device.name }}"
+                 data-device-ip="{{ device.ip_address }}">
+                <div class="flex items-center gap-3">
+                    <input
+                        type="checkbox"
+                        id="device-{{ device.id }}"
+                        name="device_ids"
+                        value="{{ device.id }}"
+                        class="checkbox checkbox-sm rounded-[2px]"
+                    >
+                    <label for="device-{{ device.id }}" class="flex-1 cursor-pointer">
+                        <div class="font-medium text-base-content">{{ device.name }}</div>
+                        <div class="text-sm text-secondary font-numeric">{{ device.ip_address }}</div>
+                    </label>
+                    <span class="text-xs text-secondary flex items-center gap-1.5">
+                        {% if device.is_online %}
+                        <span class="device-status status-online"></span>Online
+                        {% else %}
+                        <span class="device-status status-offline"></span>Offline
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div id="selected-devices" class="mt-4 p-3 bg-base-200 border border-base-300 rounded-field hidden">
+            <p class="text-sm font-medium text-secondary mb-2">Ausgewählte Geräte:</p>
+            <div id="selected-devices-list" class="flex flex-wrap gap-2"></div>
+        </div>
+    </div>
+</div>
+
+
+<div class="flex gap-3">
+    <button
+        type="button"
+        onclick="createGroup()"
+        class="btn btn-primary rounded-field"
+    >
+        Gruppe erstellen
+    </button>
+    <button
+        type="button"
+        onclick="location.href='/groups'"
+        class="btn btn-ghost rounded-field text-secondary hover:text-base-content"
+    >
+        Abbrechen
+    </button>
+</div>
+
+
+<div id="form-response" class="mt-6"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter devices based on search input
+    function filterDevices() {
+        const searchTerm = document.getElementById('device-search').value.toLowerCase();
+        const devices = document.querySelectorAll('.device-checkbox');
+
+        devices.forEach(device => {
+            const name = device.dataset.deviceName.toLowerCase();
+            const ip = device.dataset.deviceIp.toLowerCase();
+
+            if (name.includes(searchTerm) || ip.includes(searchTerm)) {
+                device.style.display = 'block';
+            } else {
+                device.style.display = 'none';
+            }
+        });
+    }
+
+    // Update selected devices display
+    function updateSelectedDevices() {
+        const checkboxes = document.querySelectorAll('input[name="device_ids"]:checked');
+        const container = document.getElementById('selected-devices-list');
+        const selectedContainer = document.getElementById('selected-devices');
+
+        if (checkboxes.length === 0) {
+            selectedContainer.classList.add('hidden');
+            return;
+        }
+
+        selectedContainer.classList.remove('hidden');
+        container.innerHTML = Array.from(checkboxes).map(checkbox => {
+            const label = document.querySelector(`label[for="${checkbox.id}"]`);
+            const name = label.querySelector('.font-medium').textContent;
+            return `
+                <span class="badge badge-outline rounded-[2px] border-primary/30 text-primary">
+                    ${name}
+                </span>
+            `;
+        }).join('');
+    }
+
+    // Add event listeners to checkboxes
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkboxes = document.querySelectorAll('input[name="device_ids"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateSelectedDevices);
+        });
+        updateSelectedDevices();
+    });
+
+    // Create group
+    async function createGroup() {
+        const name = document.getElementById('name').value;
+        const description = document.getElementById('description').value;
+        const checkboxes = document.querySelectorAll('input[name="device_ids"]:checked');
+        const deviceIds = Array.from(checkboxes).map(cb => cb.value);
+
+        if (!name) {
+            alert('Bitte gib einen Gruppennamen ein');
+            return;
+        }
+
+        // Create group
+        try {
+            const response = await fetch('/api/v1/groups/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: name,
+                    description: description,
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to create group');
+            }
+
+            const group = await response.json();
+
+            // Add devices to group
+            for (const deviceId of deviceIds) {
+                await fetch(`/api/v1/groups/${group.id}/devices/${deviceId}`, {
+                    method: 'POST',
+                });
+            }
+
+            // Redirect to groups list
+            location.href = '/groups';
+
+        } catch (error) {
+            console.error('Error creating group:', error);
+            document.getElementById('form-response').innerHTML = `
+                <div role="alert" class="alert alert-error rounded-field">
+                    Fehler beim Erstellen der Gruppe: ${error.message}
+                </div>
+            `;
+        }
+    }
+</script>
+{% endblock %}

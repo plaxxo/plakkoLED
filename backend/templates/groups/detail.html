@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+
+{% block title %}Gruppendetails - plakkoLEDx{% endblock %}
+
+{% block content %}
+
+<nav class="flex items-center gap-2 text-sm text-secondary mb-6" aria-label="Breadcrumb">
+    <a href="/groups" class="hover:text-primary transition-colors">Gruppen</a>
+    <span class="text-secondary/50">/</span>
+    <span class="text-base-content font-medium">{{ group.name }}</span>
+</nav>
+
+
+<div class="flex flex-col md:flex-row md:justify-between md:items-start gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl font-heading font-semibold text-base-content">{{ group.name }}</h1>
+        <p class="text-secondary mt-1">{{ group.description or 'Keine Beschreibung verfügbar' }}</p>
+    </div>
+
+    <div class="flex gap-2">
+        <button
+            onclick="location.href='/groups/{{ group.id }}/edit'"
+            class="btn btn-ghost rounded-field text-secondary hover:text-base-content"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+            <span>Bearbeiten</span>
+        </button>
+
+        <button
+            hx-delete="/api/v1/groups/{{ group.id }}"
+            hx-confirm="Möchtest du diese Gruppe wirklich löschen? Die Geräte in der Gruppe werden nicht gelöscht."
+            hx-target="body"
+            hx-swap="none"
+            onclick="location.href='/groups'"
+            class="btn btn-error btn-outline rounded-field"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            <span>Löschen</span>
+        </button>
+    </div>
+</div>
+
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+
+    <div class="spa-card">
+        <div class="spa-card-body">
+            <h3 class="text-base font-heading font-semibold text-base-content mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l-3-1m-3 1l-6 2m0-12l3-1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9"></path>
+                </svg>
+                Grundlegende Informationen
+            </h3>
+            <dl class="divide-y divide-base-300">
+                <div class="py-2.5 first:pt-0">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Gruppen-ID</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ group.id }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Name</dt>
+                    <dd class="text-base font-medium text-base-content">{{ group.name }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Erstellt</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ group.created_at|date('Y-m-d H:i:s') }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Aktualisiert</dt>
+                    <dd class="text-base font-medium text-base-content font-numeric">{{ group.updated_at|date('Y-m-d H:i:s') }}</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="spa-card">
+        <div class="spa-card-body">
+            <h3 class="text-base font-heading font-semibold text-base-content mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                Statistik
+            </h3>
+            <dl class="divide-y divide-base-300">
+                <div class="py-2.5 first:pt-0">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Anzahl Geräte</dt>
+                    <dd class="text-3xl font-heading font-semibold text-primary font-numeric">{{ group.devices|length }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Online</dt>
+                    <dd class="text-3xl font-heading font-semibold text-success font-numeric" id="online-count">{{ group.devices|selectattr('is_online')|list|length }}</dd>
+                </div>
+                <div class="py-2.5">
+                    <dt class="text-xs text-secondary uppercase tracking-wide">Offline</dt>
+                    <dd class="text-3xl font-heading font-semibold text-error font-numeric" id="offline-count">{{ group.devices|rejectattr('is_online')|list|length }}</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="spa-card">
+        <div class="spa-card-body">
+            <h3 class="text-base font-heading font-semibold text-base-content mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                </svg>
+                Schnellaktionen
+            </h3>
+            <div class="space-y-2">
+                <button
+                    hx-post="/api/v1/groups/{{ group.id }}/on"
+                    hx-trigger="click"
+                    hx-target="body"
+                    hx-swap="none"
+                    class="btn btn-accent btn-outline rounded-field w-full justify-start"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <span>Alle Geräte EIN</span>
+                </button>
+
+                <button
+                    hx-post="/api/v1/groups/{{ group.id }}/off"
+                    hx-trigger="click"
+                    hx-target="body"
+                    hx-swap="none"
+                    class="btn btn-ghost rounded-field w-full justify-start text-secondary hover:text-base-content"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    <span>Alle Geräte AUS</span>
+                </button>
+
+                <button
+                    hx-post="/api/v1/groups/{{ group.id }}/toggle"
+                    hx-trigger="click"
+                    hx-target="body"
+                    hx-swap="none"
+                    class="btn btn-ghost rounded-field w-full justify-start text-warning hover:text-warning"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <span>Alle Geräte TOGGLE</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="spa-card mb-6">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Geräte in dieser Gruppe</h3>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="table table-sm min-w-full">
+            <thead class="bg-base-200 text-secondary">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Name</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">IP-Adresse</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Hostname</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">LEDs</th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider">Aktionen</th>
+                </tr>
+            </thead>
+            <tbody class="bg-base-100 divide-y divide-base-300">
+                {% for device in group.devices %}
+                <tr class="hover:bg-base-200/60">
+
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span
+                            class="device-status
+                                {% if device.is_online %}status-online
+                                {% elif device.last_error %}status-offline
+                                {% else %}status-unknown{% endif %}"
+                        ></span>
+                    </td>
+
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium">
+                            <a href="/devices/{{ device.id }}" class="text-primary hover:text-primary/80 transition-colors">
+                                {{ device.name }}
+                            </a>
+                        </div>
+                        {% if device.description %}
+                        <div class="text-xs text-secondary truncate max-w-xs">
+                            {{ device.description }}
+                        </div>
+                        {% endif %}
+                    </td>
+
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-numeric">{{ device.ip_address }}</div>
+                        <div class="text-xs text-secondary">Port: {{ device.port }}</div>
+                    </td>
+
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm">{{ device.hostname or '-' }}</div>
+                    </td>
+
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if device.led_count %}
+                        <span class="text-sm font-numeric">{{ device.led_count }}</span>
+                        {% else %}
+                        <span class="text-xs text-secondary">-</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                        <div class="flex justify-end gap-1">
+                            <button
+                                hx-post="/api/v1/devices/{{ device.id }}/toggle"
+                                hx-trigger="click"
+                                hx-target="closest tr"
+                                hx-swap="outerHTML"
+                                class="btn btn-ghost btn-xs rounded-[2px] text-warning hover:text-warning"
+                                title="Toggle"
+                                aria-label="Gerät ein-/ausschalten"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                </svg>
+                            </button>
+
+                            <button
+                                onclick="location.href='/devices/{{ device.id }}/edit'"
+                                class="btn btn-ghost btn-xs rounded-[2px] text-primary hover:text-primary"
+                                title="Bearbeiten"
+                                aria-label="Gerät bearbeiten"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            </button>
+
+                            <button
+                                hx-delete="/api/v1/groups/{{ group.id }}/devices/{{ device.id }}"
+                                hx-confirm="Möchtest du dieses Gerät wirklich aus der Gruppe entfernen?"
+                                hx-target="closest tr"
+                                hx-swap="outerHTML"
+                                class="btn btn-ghost btn-xs rounded-[2px] text-error hover:text-error"
+                                title="Aus Gruppe entfernen"
+                                aria-label="Gerät aus Gruppe entfernen"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 12H6"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if group.devices|length == 0 %}
+    <div class="p-6 text-center text-secondary border-t border-base-300">
+        <svg class="w-12 h-12 text-base-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <p>Keine Geräte in dieser Gruppe</p>
+        <p class="text-sm text-secondary/70 mt-1">Füge Geräte hinzu, um sie gemeinsam zu steuern</p>
+    </div>
+    {% endif %}
+</div>
+
+
+<div class="spa-card">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Geräte hinzufügen</h3>
+        <p class="text-secondary text-sm mt-0.5">Füge weitere Geräte zu dieser Gruppe hinzu</p>
+    </div>
+
+    <div class="spa-card-body">
+        <div class="mb-4">
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-secondary/60 pointer-events-none"
+                     fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input
+                    type="text"
+                    id="add-device-search"
+                    placeholder="Suche nach Geräten, die nicht in dieser Gruppe sind..."
+                    oninput="filterAvailableDevices()"
+                    class="form-input pl-10 pr-10"
+                >
+                <button
+                    onclick="document.getElementById('add-device-search').value = ''; filterAvailableDevices();"
+                    aria-label="Suche löschen"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-secondary/60 hover:text-base-content transition-colors"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="available-devices" class="max-h-48 overflow-y-auto border border-base-300 rounded-field custom-scrollbar">
+            {% set group_device_ids = group.devices | map(attribute='id') | list %}
+            {% for device in all_devices if device.id not in group_device_ids %}
+            <div class="p-3 border-b border-base-300 last:border-b-0 hover:bg-base-200/60 cursor-pointer transition-colors"
+                 data-device-id="{{ device.id }}"
+                 data-device-name="{{ device.name }}">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="device-status
+                            {% if device.is_online %}status-online
+                            {% elif device.last_error %}status-offline
+                            {% else %}status-unknown{% endif %}"></span>
+                        <div>
+                            <div class="font-medium text-base-content">{{ device.name }}</div>
+                            <div class="text-sm text-secondary js-device-ip font-numeric">{{ device.ip_address }}</div>
+                        </div>
+                    </div>
+                    <button
+                        hx-post="/api/v1/groups/{{ group.id }}/devices/{{ device.id }}"
+                        hx-trigger="click"
+                        hx-target="#available-devices"
+                        hx-swap="none"
+                        onclick="this.closest('div').remove(); updateCounts();"
+                        class="btn btn-primary btn-xs rounded-field"
+                    >
+                        Hinzufügen
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter available devices
+    function filterAvailableDevices() {
+        const searchTerm = document.getElementById('add-device-search').value.toLowerCase();
+        const devices = document.querySelectorAll('#available-devices > div');
+
+        devices.forEach(device => {
+            const name = device.dataset.deviceName.toLowerCase();
+            const ipEl = device.querySelector('.js-device-ip');
+            const ip = ipEl ? ipEl.textContent.toLowerCase() : '';
+
+            if (name.includes(searchTerm) || ip.includes(searchTerm)) {
+                device.style.display = 'block';
+            } else {
+                device.style.display = 'none';
+            }
+        });
+    }
+
+    // Update online/offline counts
+    function updateCounts() {
+        const online = document.querySelectorAll('.status-online').length;
+        const offline = document.querySelectorAll('.status-offline').length;
+
+        document.getElementById('online-count').textContent = online;
+        document.getElementById('offline-count').textContent = offline;
+    }
+
+    // HTMX event handlers for device removal
+    document.body.addEventListener('htmx:afterRequest', function(evt) {
+        if (evt.detail.requestConfig.path && evt.detail.requestConfig.path.includes('/devices/')) {
+            // Check if this was a removal from group
+            if (evt.detail.requestConfig.method === 'DELETE') {
+                updateCounts();
+                filterAvailableDevices();
+            }
+        }
+    });
+</script>
+{% endblock %}

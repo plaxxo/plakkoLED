@@ -1,0 +1,268 @@
+<div class="space-y-6">
+
+    <div class="spa-card">
+        <div class="spa-card-body flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div>
+                    <p class="text-3xl font-heading font-semibold text-base-content font-numeric leading-none">
+                        {{ online_count }}<span class="text-secondary text-xl font-numeric">/{{ total_devices }}</span>
+                    </p>
+                    <p class="text-secondary text-sm mt-1">Ger&auml;te online</p>
+                    <p class="text-secondary text-sm" role="status" aria-live="polite" aria-atomic="true">
+                        {{ lights_on }} Licht{{ 'er' if lights_on != 1 }} an
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 lg:flex-1 lg:justify-center"
+                 role="img"
+                 aria-label="{{ online_count }} von {{ total_devices }} Ger&auml;ten online">
+                {% for device in devices %}
+                <a href="/devices/{{ device.id }}"
+                   class="w-3.5 h-3.5 rounded-[2px] transition-colors
+                          {% if device.is_online %}bg-accent hover:bg-accent/80{% else %}bg-base-300 hover:bg-base-400{% endif %}"
+                   title="{{ device.name }} — {% if device.is_online %}online{% else %}offline{% if device.last_seen %} (zuletzt {{ device.last_seen|rel_time }}){% endif %}{% endif %}"
+                   aria-label="{{ device.name }}: {% if device.is_online %}online{% else %}offline{% endif %}"></a>
+                {% endfor %}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                {% if online_count %}
+                <button
+                    hx-post="/dashboard/all/on"
+                    hx-target="#dashboard-content"
+                    hx-swap="innerHTML"
+                    class="btn btn-accent rounded-field"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Alles Ein</span>
+                </button>
+                <button
+                    hx-post="/dashboard/all/off"
+                    hx-target="#dashboard-content"
+                    hx-swap="innerHTML"
+                    class="btn btn-outline rounded-field"
+                >
+                    <span>Alles Aus</span>
+                </button>
+                {% endif %}
+                <a href="/logs"
+                   class="btn btn-ghost rounded-field text-secondary hover:text-base-content">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span>Protokoll</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if total_devices == 0 %}
+
+    <div class="spa-card">
+        <div class="spa-card-body text-center py-12">
+            <svg class="w-14 h-14 text-base-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            </svg>
+            <p class="text-lg font-heading font-semibold text-base-content">Keine Lichter eingerichtet</p>
+            <p class="text-secondary text-sm mt-1 max-w-md mx-auto">
+                Starte einen Netzwerk-Scan (mDNS) oder trage dein WLED-Gerät
+                manuell mit seiner IP-Adresse ein.
+            </p>
+            <div class="flex justify-center gap-2 mt-6">
+                <button
+                    hx-post="/dashboard/scan"
+                    hx-target="#dashboard-content"
+                    hx-swap="innerHTML"
+                    class="btn btn-outline btn-primary rounded-field"
+                >
+                    <span>Geräte scannen</span>
+                </button>
+                <a href="/devices/new" class="btn btn-primary rounded-field">
+                    <span>Gerät manuell hinzufügen</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+
+    {% set offline_devices = devices | selectattr("is_online", "equalto", false) | list %}
+    {% if offline_devices %}
+    <div class="spa-card">
+        <div class="spa-card-header">
+            <h3 class="text-base font-heading font-semibold text-base-content">
+                Offline-Geräte
+            </h3>
+            <p class="text-secondary text-sm mt-0.5">Diese Geräte antworten aktuell nicht</p>
+        </div>
+        <div class="spa-card-body">
+            <ul class="divide-y divide-base-300">
+                {% for device in offline_devices %}
+                <li class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 py-3">
+                    <span class="device-status status-offline shrink-0" aria-hidden="true"></span>
+                    <div class="min-w-0 flex-1">
+                        <a href="/devices/{{ device.id }}"
+                           class="text-sm font-medium text-base-content hover:text-primary">
+                            {{ device.name }}
+                        </a>
+                        <p class="text-xs text-secondary truncate">
+                            <span class="font-numeric">{{ device.ip_address }}:{{ device.port }}</span>
+                            {% if device.group %} &middot; {{ device.group.name }}{% endif %}
+                        </p>
+                    </div>
+                    <div class="text-xs text-secondary sm:text-right sm:w-64">
+                        <p>zuletzt gesehen: {% if device.last_seen %}{{ device.last_seen|rel_time }}{% else %}nie{% endif %}</p>
+                        {% if device.last_error %}
+                        <p class="text-error/80 truncate max-w-64" title="{{ device.last_error }}">{{ device.last_error }}</p>
+                        {% endif %}
+                    </div>
+                    <a href="/devices/{{ device.id }}" class="btn btn-ghost btn-sm rounded-field text-secondary hover:text-base-content shrink-0">
+                        <span>Details</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <div>
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-heading font-semibold text-base-content">Lichter</h3>
+            <a href="/devices" class="text-sm text-primary hover:text-primary/80 transition-colors">
+                Alle Geräte verwalten &rarr;
+            </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {% for device in devices %}
+            {% set state = states.get(device.id) %}
+            <div class="spa-card flex flex-col">
+                <div class="spa-card-body flex-1 flex flex-col gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="device-status shrink-0 {% if device.is_online %}status-online{% elif device.last_error %}status-offline{% else %}status-unknown{% endif %}"
+                                  aria-hidden="true"></span>
+                            <a href="/devices/{{ device.id }}"
+                               class="text-sm font-medium text-base-content hover:text-primary truncate">
+                                {{ device.name }}
+                            </a>
+                        </div>
+                        {% if device.wifi_rssi is not none and device.is_online %}
+                        {% set rssi_class = 'text-error' if device.wifi_rssi <= -80 else ('text-warning' if device.wifi_rssi <= -70 else 'text-success') %}
+                        <span class="text-xs shrink-0 font-numeric {{ rssi_class }}"
+                              title="WLAN-Signalstärke">
+                            {{ device.wifi_rssi }} dBm
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    {% if device.group %}
+                    <p class="text-xs text-secondary">
+                        <span class="badge badge-ghost badge-sm rounded-field">{{ device.group.name }}</span>
+                    </p>
+                    {% endif %}
+
+                    <div class="flex items-center gap-2 min-h-6">
+                        {% if state %}
+                            {% if state.on %}
+                                <span class="badge badge-success badge-sm rounded-field">EIN</span>
+                                <div class="flex-1 h-2 bg-base-200 rounded-full overflow-hidden"
+                                     role="img"
+                                     aria-label="Helligkeit {{ ((state.brightness / 255 * 100)|round|int) }} Prozent">
+                                    <div class="h-full bg-primary rounded-full"
+                                         style="width: {{ ((state.brightness / 255 * 100)|round|int) }}%"></div>
+                                </div>
+                                {% if state.color %}
+                                <span class="w-4 h-4 rounded-[2px] border border-base-300 shrink-0"
+                                      style="background-color: rgb({{ state.color[0] }}, {{ state.color[1] }}, {{ state.color[2] }});"
+                                      aria-hidden="true"></span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-ghost badge-sm rounded-field">AUS</span>
+                                <span class="text-xs text-secondary">
+                                    {% if device.last_seen %}zuletzt aktiv {{ device.last_seen|rel_time }}{% endif %}
+                                </span>
+                            {% endif %}
+                        {% elif device.is_online %}
+                            <span class="badge badge-ghost badge-sm rounded-field">Status unbekannt</span>
+                        {% else %}
+                            <span class="text-xs text-secondary">
+                                seit {% if device.last_seen %}{{ device.last_seen|rel_time }}{% else %}längerem{% endif %} offline
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex items-center gap-2 mt-auto pt-2">
+                        {% if device.is_online %}
+                        <button
+                            hx-post="/devices/{{ device.id }}/toggle"
+                            hx-target="#dashboard-content"
+                            hx-swap="innerHTML"
+                            class="btn btn-outline btn-primary btn-sm rounded-field flex-1"
+                        >
+                            <span>Ein / Aus</span>
+                        </button>
+                        <a href="/devices/{{ device.id }}"
+                           class="btn btn-ghost btn-sm rounded-field text-secondary hover:text-base-content">
+                            <span>Details</span>
+                        </a>
+                        {% else %}
+                        <a href="/devices/{{ device.id }}"
+                           class="btn btn-ghost btn-sm rounded-field text-secondary hover:text-base-content flex-1">
+                            <span>Details</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if groups %}
+    <div>
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-heading font-semibold text-base-content">Gruppen</h3>
+            <a href="/groups" class="text-sm text-primary hover:text-primary/80 transition-colors">
+                Alle Gruppen &rarr;
+            </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {% for group in groups %}
+            <div class="spa-card">
+                <div class="spa-card-body flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium text-base-content truncate">
+                            <a href="/groups/{{ group.id }}" class="hover:text-primary">{{ group.name }}</a>
+                        </p>
+                        <span class="text-xs text-secondary shrink-0 font-numeric">
+                            {{ group_devices.get(group.id, 0) }} Ger&auml;t{{ 'e' if group_devices.get(group.id, 0) != 1 }}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button
+                            hx-post="/groups/{{ group.id }}/on"
+                            hx-target="#dashboard-content"
+                            hx-swap="innerHTML"
+                            class="btn btn-accent btn-xs rounded-field flex-1"
+                        >EIN</button>
+                        <button
+                            hx-post="/groups/{{ group.id }}/off"
+                            hx-target="#dashboard-content"
+                            hx-swap="innerHTML"
+                            class="btn btn-ghost btn-xs rounded-field flex-1 text-secondary hover:text-base-content"
+                        >AUS</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>

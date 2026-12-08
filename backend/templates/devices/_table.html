@@ -1,0 +1,43 @@
+<table class="table table-sm min-w-full">
+    <thead class="bg-base-200 text-secondary">
+        <tr>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Name</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">IP-Adresse</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Hostname</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">Gruppe</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">LEDs</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider">WLED Version</th>
+            <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider">Aktionen</th>
+        </tr>
+    </thead>
+    <tbody class="bg-base-100 divide-y divide-base-300">
+        {% if items %}
+            {% for device in items %}
+            {% include "devices/_row.html" %}
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="8" class="px-6 py-8 text-center text-secondary">
+                    <div class="flex flex-col items-center justify-center">
+                        <svg class="w-12 h-12 text-base-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <p class="text-base font-medium text-base-content">Keine Geräte gefunden</p>
+                        <p class="text-sm mt-1">
+                            Scanne nach Geräten oder füge manuell eines hinzu.
+                        </p>
+                    </div>
+                </td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+
+{% if items|length == 0 %}
+<div class="p-6 text-center text-secondary border-t border-base-300">
+    <p>Keine Geräte entsprechen den Suchkriterien.</p>
+</div>
+{% endif %}

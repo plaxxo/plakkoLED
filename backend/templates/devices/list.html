@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Geräte - plakkoLEDx{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="text-2xl font-heading font-semibold text-base-content">Geräte</h1>
+        <p class="text-secondary mt-1">Verwalte deine WLED-Geräte</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-2">
+        <button
+            hx-post="/devices/scan"
+            hx-trigger="click"
+            hx-target="#devices-table"
+            hx-swap="innerHTML"
+            hx-indicator="#scan-indicator"
+            class="btn btn-outline btn-primary rounded-field"
+        >
+            <span id="scan-indicator" class="hidden loading loading-spinner loading-sm"></span>
+            <span>Geräte scannen</span>
+        </button>
+
+        <button
+            onclick="location.href='/devices/new'"
+            class="btn btn-primary rounded-field"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            <span>Gerät hinzufügen</span>
+        </button>
+    </div>
+</div>
+
+
+<div id="scan-status" class="mb-4 alert alert-info rounded-field text-sm hidden"></div>
+
+
+<div class="spa-card mb-6">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Suche &amp; Filter</h3>
+    </div>
+
+    <div class="spa-card-body space-y-4">
+
+        <div>
+            <label for="search-input" class="form-label">Suche</label>
+            <div class="relative">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-secondary/60 pointer-events-none"
+                     fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input
+                    type="text"
+                    id="search-input"
+                    name="q"
+                    placeholder="Suche nach Name, IP, Hostname oder Beschreibung..."
+                    hx-get="/devices/table"
+                    hx-trigger="keyup changed delay:500ms"
+                    hx-target="#devices-table"
+                    hx-include="[name='q'],[name='group_id'],[name='is_online']"
+                    class="form-input pl-10 pr-10"
+                    value=""
+                >
+                <button
+                    onclick="document.getElementById('search-input').value = ''; htmx.trigger('#search-input', 'keyup');"
+                    aria-label="Suche löschen"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-secondary/60 hover:text-base-content transition-colors"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+
+            <div>
+                <label for="group-filter" class="form-label">Gruppe</label>
+                <select
+                    id="group-filter"
+                    name="group_id"
+                    hx-get="/devices/table"
+                    hx-trigger="change"
+                    hx-target="#devices-table"
+                    hx-include="[name='q'],[name='group_id'],[name='is_online']"
+                    class="form-input"
+                >
+                    <option value="">Alle Gruppen</option>
+
+                </select>
+            </div>
+
+            <div>
+                <span class="form-label">Status</span>
+                <label class="flex items-center gap-2 py-2 cursor-pointer">
+                    <input
+                        type="checkbox"
+                        id="online-filter"
+                        name="is_online"
+                        value="true"
+                        hx-get="/devices/table"
+                        hx-trigger="change"
+                        hx-target="#devices-table"
+                        hx-include="[name='q'],[name='group_id'],[name='is_online']"
+                        class="checkbox checkbox-sm rounded-[2px]"
+                    >
+                    <span class="text-sm font-medium text-secondary">Nur Online</span>
+                </label>
+            </div>
+
+            <div>
+                <label for="limit-filter" class="form-label">Pro Seite</label>
+                <select
+                    id="limit-filter"
+                    name="limit"
+                    hx-get="/devices/table"
+                    hx-trigger="change"
+                    hx-target="#devices-table"
+                    hx-include="[name='q'],[name='group_id'],[name='is_online'],[name='limit'],[name='offset']"
+                    class="form-input"
+                >
+                    <option value="10">10</option>
+                    <option value="25" selected>25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="spa-card">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Geräteliste</h3>
+    </div>
+
+    <div class="overflow-x-auto">
+
+        <div id="devices-table" class="min-w-full">
+            {% include "devices/_table.html" %}
+        </div>
+    </div>
+
+    <div id="pagination" class="p-4 border-t border-base-300 text-sm text-secondary">
+        Zeige <span id="pagination-count" class="font-numeric">{{ items|length }}</span> Geräte
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load groups for filter dropdown
+    async function loadGroups() {
+        try {
+            const response = await fetch('/api/v1/groups/');
+            if (!response.ok) return;
+            const groups = await response.json();
+            const select = document.getElementById('group-filter');
+
+            groups.forEach(group => {
+                const option = document.createElement('option');
+                option.value = group.id;
+                option.textContent = group.name;
+                select.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Failed to load groups:', error);
+        }
+    }
+
+    // HTMX event handlers
+    document.body.addEventListener('htmx:afterSettle', function(evt) {
+        // Update scan status
+        if (evt.detail.elt.id === 'devices-table') {
+            const status = document.getElementById('scan-status');
+            const target = evt.detail.elt;
+            const deviceCount = target.querySelectorAll('.device-row').length;
+
+            if (deviceCount === 0) {
+                status.textContent = 'Keine Geräte gefunden.';
+                status.classList.remove('hidden');
+            } else {
+                status.classList.add('hidden');
+            }
+        }
+
+        // Hide scan indicator after request
+        const scanIndicator = document.getElementById('scan-indicator');
+        if (scanIndicator) {
+            scanIndicator.classList.add('hidden');
+        }
+    });
+
+    document.body.addEventListener('htmx:beforeRequest', function(evt) {
+        // Show scan indicator for scan requests
+        if (evt.detail.elt && evt.detail.elt.getAttribute('hx-post') === '/api/v1/discovery/scan') {
+            const scanIndicator = document.getElementById('scan-indicator');
+            if (scanIndicator) {
+                scanIndicator.classList.remove('hidden');
+            }
+
+            const status = document.getElementById('scan-status');
+            if (status) {
+                status.textContent = 'Suche nach Geräten...';
+                status.classList.remove('hidden');
+            }
+        }
+    });
+
+    // Load groups on page load
+    loadGroups();
+
+    // Trigger initial table load
+    htmx.trigger('#search-input', 'keyup');
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Gruppen - plakkoLEDx{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="text-2xl font-heading font-semibold text-base-content">Gruppen</h1>
+        <p class="text-secondary mt-1">Verwalte Gerätegruppen für gemeinsame Steuerung</p>
+    </div>
+
+    <div class="flex gap-2">
+        <button
+            onclick="location.href='/groups/new'"
+            class="btn btn-primary rounded-field"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            <span>Gruppe erstellen</span>
+        </button>
+
+        <button
+            hx-get="/groups/partials/cards"
+            hx-trigger="click"
+            hx-target="#groups-container"
+            hx-swap="innerHTML"
+            class="btn btn-outline btn-primary rounded-field"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5M4 20L20 4"></path>
+            </svg>
+            <span>Aktualisieren</span>
+        </button>
+    </div>
+</div>
+
+
+<div class="spa-card mb-6">
+    <div class="spa-card-header">
+        <h3 class="text-base font-heading font-semibold text-base-content">Suche</h3>
+    </div>
+
+    <div class="spa-card-body">
+        <div class="relative">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-secondary/60 pointer-events-none"
+                 fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            <input
+                type="text"
+                id="group-search"
+                placeholder="Suche nach Gruppenname oder Beschreibung..."
+                hx-get="/groups/partials/cards"
+                hx-trigger="keyup changed delay:500ms"
+                hx-target="#groups-container"
+                hx-swap="innerHTML"
+                name="q"
+                class="form-input pl-10 pr-10"
+            >
+            <button
+                onclick="document.getElementById('group-search').value = ''; htmx.trigger('#group-search', 'keyup');"
+                aria-label="Suche löschen"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-secondary/60 hover:text-base-content transition-colors"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<div id="groups-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% include "groups/_cards.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Logs - plakkoLEDx{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1 class="text-2xl font-heading font-semibold text-base-content">Logs</h1>
+        <p class="text-secondary mt-1">Backend-Protokoll aller WLED-Vorgänge</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-2">
+        <button
+            hx-post="/logs/clear"
+            hx-trigger="click"
+            hx-target="#log-table"
+            hx-swap="innerHTML"
+            hx-confirm="Wirklich alle Log-Einträge löschen?"
+            class="btn btn-outline btn-error rounded-field"
+        >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            <span>Logs löschen</span>
+        </button>
+    </div>
+</div>
+
+
+<div class="spa-card mb-6">
+    <div class="spa-card-body">
+        <form class="flex flex-col sm:flex-row gap-2"
+              hx-get="/logs/table"
+              hx-trigger="submit"
+              hx-target="#log-table"
+              hx-swap="innerHTML">
+            <div class="flex-1">
+                <label for="log-search" class="sr-only">Suche</label>
+                <input
+                    type="text"
+                    id="log-search"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Suche in Nachricht oder Quelle..."
+                    class="input input-bordered rounded-field w-full"
+                />
+            </div>
+            <div>
+                <label for="log-level" class="sr-only">Level</label>
+                <select
+                    id="log-level"
+                    name="level"
+                    class="select select-bordered rounded-field w-full sm:w-40"
+                >
+                    <option value="">Alle Level</option>
+                    <option value="ERROR" {% if level == 'ERROR' %}selected{% endif %}>ERROR</option>
+                    <option value="WARNING" {% if level == 'WARNING' %}selected{% endif %}>WARNING</option>
+                    <option value="INFO" {% if level == 'INFO' %}selected{% endif %}>INFO</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary rounded-field">
+                <span>Filtern</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+
+<div id="log-table"
+     hx-get="/logs/table"
+     hx-trigger="every 10s"
+     hx-include="#log-search, #log-level"
+     hx-swap="innerHTML">
+    {% include "logs/_table.html" %}
+</div>
+{% endblock %}

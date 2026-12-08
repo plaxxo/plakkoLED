@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="plakkospa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}plakkoLEDx{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/css/app.css">
+
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <script src="https://unpkg.com/hyperscript.org@0.9.11"></script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-base-200 text-base-content min-h-screen flex flex-col">
+
+    <nav class="bg-base-100 border-b border-base-300 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+
+                <a href="/" class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-primary rounded-[4px] flex items-center justify-center">
+                        <svg class="w-5 h-5 text-primary-content" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-heading font-semibold tracking-tight">plakko<span class="text-primary">LEDx</span></span>
+                </a>
+
+                <div class="hidden md:flex items-center gap-1">
+                    {% set current_path = request.url.path %}
+                    {% set nav_items = [
+                        ('Dashboard', '/'),
+                        ('Geräte', '/devices'),
+                        ('Gruppen', '/groups'),
+                        ('Logs', '/logs'),
+                        ('3D-Raum', '/scene'),
+                        ('API', '/api/docs'),
+                    ] %}
+                    {% for label, url in nav_items %}
+                    {% set is_active = (url == '/' and current_path == '/') or (url != '/' and current_path.startswith(url)) %}
+                    <a href="{{ url }}"
+                       class="px-3 py-2 text-sm font-medium border-b-2 transition-colors {% if is_active %}border-primary text-primary{% else %}border-transparent text-secondary hover:text-base-content{% endif %}">
+                        {{ label }}
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <div class="flex items-center md:hidden">
+                    <button id="mobile-menu-button" aria-label="Menü öffnen" aria-expanded="false"
+                            class="btn btn-ghost btn-sm rounded-field">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-base-100 border-t border-base-300">
+            <div class="px-4 py-3 space-y-1">
+                {% set current_path = request.url.path %}
+                {% for label, url in [
+                    ('Dashboard', '/'),
+                    ('Geräte', '/devices'),
+                    ('Gruppen', '/groups'),
+                    ('Logs', '/logs'),
+                    ('API', '/api/docs'),
+                ] %}
+                {% set is_active = (url == '/' and current_path == '/') or (url != '/' and current_path.startswith(url)) %}
+                <a href="{{ url }}"
+                   class="block px-3 py-2 text-sm font-medium rounded-field transition-colors
+                          {% if is_active %}bg-base-200 text-primary{% else %}text-secondary hover:bg-base-200 hover:text-base-content{% endif %}">
+                    {{ label }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4 space-y-2">
+        {% for message in messages %}
+        <div role="alert" class="alert alert-{% if message.type == 'success' %}success{% elif message.type == 'error' %}error{% elif message.type == 'warning' %}warning{% else %}info{% endif %} rounded-field text-sm">
+            <span>{{ message.content }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <div id="loading-indicator"
+         class="hidden fixed bottom-4 right-4 flex items-center gap-2 bg-base-100 border border-base-300 rounded-field px-4 py-2 text-sm shadow-sm">
+        <span class="loading loading-spinner loading-sm text-primary"></span>
+        <span>Lade Daten...</span>
+    </div>
+
+    <div id="notification-area" class="fixed top-20 right-4 z-50 space-y-2 w-80 max-w-[calc(100vw-2rem)]"></div>
+
+    <script src="/static/js/app.js"></script>
+
+    {% block extra_js %}{% endblock %}
+
+    <script>
+        document.getElementById('mobile-menu-button').addEventListener('click', function () {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.getElementById('mobile-menu-button');
+            menu.classList.toggle('hidden');
+            button.setAttribute('aria-expanded', menu.classList.contains('hidden') ? 'false' : 'true');
+        });
+    </script>
+
+    <script>
+        // Show a toast notification. type: 'info' | 'success' | 'error' | 'warning'
+        // Exposed as window.showNotificationToast; the global showNotification
+        // adapter (app.js) accepts both call signatures and delegates here.
+        function showNotificationToast(type, message, timeout) {
+            const area = document.getElementById('notification-area');
+            if (!area) { return; }
+
+            const alertClasses = {
+                info:    'alert-info',
+                success: 'alert-success',
+                error:   'alert-error',
+                warning: 'alert-warning',
+            };
+            const icons = {
+                info:    'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+                success: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+                error:   'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+                warning: 'M12 9v2m0 4h.01M12 3l9.5 16H2.5L12 3z',
+            };
+
+            const toast = document.createElement('div');
+            toast.setAttribute('role', 'status');
+            toast.className = 'alert rounded-field border text-sm shadow-sm '
+                              + (alertClasses[type] || alertClasses.info);
+            toast.innerHTML = '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">'
+                            + '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="'
+                            + (icons[type] || icons.info) + '"></path></svg>'
+                            + '<div class="flex-1 break-words"></div>'
+                            + '<button aria-label="Schließen" class="font-bold hover:opacity-70">&times;</button>';
+            toast.querySelector('div').textContent = message;
+            toast.querySelector('button').addEventListener('click', function () {
+                toast.remove();
+            });
+            area.appendChild(toast);
+
+            window.setTimeout(function () { toast.remove(); }, timeout || 5000);
+        }
+        window.showNotificationToast = showNotificationToast;
+
+        // Server-triggered notifications (HX-Trigger: showNotification)
+        document.body.addEventListener('showNotification', function (evt) {
+            const d = evt.detail || {};
+            showNotificationToast(d.type || 'info', d.message || '');
+        });
+
+        // Global HTMX error handling: show the server's error message
+        document.body.addEventListener('htmx:responseError', function (evt) {
+            const xhr = evt.detail.xhr;
+            let detail = '';
+            try {
+                const data = JSON.parse(xhr.responseText);
+                detail = data.detail || data.message || '';
+            } catch (e) {
+                detail = xhr.statusText || '';
+            }
+            showNotification(
+                'error',
+                'Aktion fehlgeschlagen (HTTP ' + xhr.status + '): ' + detail,
+                8000
+            );
+        });
+
+        // Network-level failures (server down, connection refused)
+        document.body.addEventListener('htmx:sendError', function () {
+            showNotification('error', 'Server nicht erreichbar', 8000);
+        });
+    </script>
+
+    <script>
+        // Show loading indicator on HTMX requests
+        document.body.addEventListener('htmx:beforeRequest', function (evt) {
+            const indicator = document.getElementById('loading-indicator');
+            if (indicator) {
+                indicator.classList.remove('hidden');
+            }
+        });
+
+        document.body.addEventListener('htmx:afterRequest', function (evt) {
+            const indicator = document.getElementById('loading-indicator');
+            if (indicator) {
+                indicator.classList.add('hidden');
+            }
+        });
+
+        // Handle HTMX errors
+        document.body.addEventListener('htmx:responseError', function (evt) {
+            console.error('HTMX Error:', evt.detail.xhr.status, evt.detail.xhr.statusText);
+        });
+    </script>
+</body>
+</html>

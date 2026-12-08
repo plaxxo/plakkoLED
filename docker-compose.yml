@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: plakkoledx-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/logs:/app/logs
+      - ./backend/static:/app/static
+      - ./backend/templates:/app/templates
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:////app/data/plakkoledx.db
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DEBUG=${DEBUG:-false}
+      - DISCOVERY_SCAN_INTERVAL=${DISCOVERY_SCAN_INTERVAL:-60}
+      - DISCOVERY_TIMEOUT=${DISCOVERY_TIMEOUT:-5}
+      - WLED_TIMEOUT=${WLED_TIMEOUT:-10}
+      - WLED_MAX_RETRIES=${WLED_MAX_RETRIES:-3}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+    network_mode: host  # WICHTIG fuer mDNS Discovery! 
+    
+    # For development with auto-reload
+    profiles:
+      - dev
+    
+  # Optional: Development service with volume mounts for live reload
+  backend-dev:
+    image: python:3.11-slim
+    container_name: plakkoledx-backend-dev
+    working_dir: /app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app/backend
+      - ./main.py:/app/main.py
+      - ./backend/data:/app/data
+      - ./backend/logs:/app/logs
+      - ./backend/static:/app/static
+      - ./backend/templates:/app/templates
+      - ./.env:/app/.env:ro
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:////app/data/plakkoledx.db
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DEBUG=true
+      - DISCOVERY_SCAN_INTERVAL=30
+      - DISCOVERY_TIMEOUT=5
+      - WLED_TIMEOUT=10
+      - WLED_MAX_RETRIES=3
+      - CORS_ORIGINS=http://localhost:8000,http://127.0.0.1:8000
+    network_mode: host
+    command: ["python", "main.py"]
+    profiles:
+      - dev
+
+# Named volumes for persistent data (optional)
+volumes:
+  plakkoledx-data:
+  plakkoledx-logs:
